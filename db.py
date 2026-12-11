@@ -115,9 +115,10 @@ def lire_profil():
 def lister_experiences(categorie):
     """Les expériences de la catégorie "pro" ou "formation", les plus
     récentes d'abord (tri sur la colonne debut, décroissant)."""
-    # À FAIRE (étape 2)
-    # Indice : Modèle : lire_profil(). Ici « WHERE categorie = ? ORDER BY ... DESC » et (categorie,).
-    raise AFaire(2, "lister_experiences")
+    return requete(
+        "SELECT * FROM experiences WHERE categorie = ? ORDER BY debut DESC",
+        (categorie,),
+    )
 
 
 def competences_par_categorie():
