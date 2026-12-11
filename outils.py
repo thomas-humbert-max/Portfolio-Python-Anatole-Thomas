@@ -57,11 +57,18 @@ def slugifier(titre):
     ne sont ni des lettres ni des chiffres devient UN seul tiret ; pas de
     tiret au début ni à la fin ; « sans-titre » si rien ne reste.
     """
-    # À FAIRE (étape 1)
-    # Indice : Pour retirer les accents :
-    #              sans_accents = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode()
-    #          Parcourez ensuite les caractères : c.isalnum() dit si c est une lettre ou un chiffre.
-    raise AFaire(1, "slugifier")
+    sans_accents = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode()
+    sans_accents = sans_accents.lower()
+    slug = ""
+    for c in sans_accents:
+        if c.isalnum():
+            slug = slug + c
+        elif not slug.endswith("-"):
+            slug = slug + "-"
+    slug = slug.strip("-")
+    if slug == "":
+        return "sans-titre"
+    return slug
 
 
 def email_valide(email):
@@ -76,9 +83,18 @@ def email_valide(email):
     >>> email_valide("camille@exemple")
     False
     """
-    # À FAIRE (étape 1)
-    # Indice : email.count("@"), email.split("@"), partie.startswith("."), partie.endswith(".")
-    raise AFaire(1, "email_valide")
+    if " " in email:
+        return False
+    if email.count("@") != 1:
+        return False
+    avant, apres = email.split("@")
+    if avant == "":
+        return False
+    if "." not in apres:
+        return False
+    if apres.startswith(".") or apres.endswith("."):
+        return False
+    return True
 
 
 def valider_contact(formulaire):
@@ -99,9 +115,25 @@ def valider_contact(formulaire):
 
     Un dict VIDE signifie : tout est correct.
     """
-    # À FAIRE (étape 1)
-    # Indice : valeur = formulaire.get("nom", "").strip()  puis un if par règle.
-    raise AFaire(1, "valider_contact")
+    erreurs = {}
+
+    nom = formulaire.get("nom", "").strip()
+    if len(nom) < 2 or len(nom) > 100:
+        erreurs["nom"] = "Indiquez votre nom (2 à 100 caractères)."
+
+    email = formulaire.get("email", "").strip()
+    if not email_valide(email):
+        erreurs["email"] = "Adresse électronique invalide."
+
+    sujet = formulaire.get("sujet", "").strip()
+    if len(sujet) > 150:
+        erreurs["sujet"] = "Le sujet ne doit pas dépasser 150 caractères."
+
+    message = formulaire.get("message", "").strip()
+    if len(message) < 10 or len(message) > 2000:
+        erreurs["message"] = "Le message doit faire entre 10 et 2000 caractères."
+
+    return erreurs
 
 
 def formater_periode(debut, fin):
@@ -115,10 +147,15 @@ def formater_periode(debut, fin):
     Le tiret est le caractère « – » (tiret demi-cadratin), entouré
     d'espaces. Utilisez la liste MOIS.
     """
-    # À FAIRE (étape 1)
-    # Indice : "2023-09".split("-") donne ["2023", "09"] ; int("09") vaut 9 ; MOIS[8] est "sept.".
-    #          Écrivez une petite fonction locale qui formate UNE date, et appelez-la deux fois.
-    raise AFaire(1, "formater_periode")
+    def formater_date(date):
+        annee, mois = date.split("-")
+        return MOIS[int(mois) - 1] + " " + annee
+
+    if fin is None:
+        texte_fin = "aujourd'hui"
+    else:
+        texte_fin = formater_date(fin)
+    return formater_date(debut) + " – " + texte_fin
 
 
 def duree(debut, fin, aujourdhui):
@@ -135,10 +172,24 @@ def duree(debut, fin, aujourdhui):
     >>> duree("2023-09", None, "2026-11")
     '3 ans 3 mois'
     """
-    # À FAIRE (étape 1)
-    # Indice : Comptez tout en mois : (annee_fin - annee_debut) * 12 + (mois_fin - mois_debut) + 1,
-    #          puis // 12 et % 12. Attention au singulier « an » et à « mois » (invariable).
-    raise AFaire(1, "duree")
+    if fin is None:
+        fin = aujourdhui
+
+    annee_debut, mois_debut = debut.split("-")
+    annee_fin, mois_fin = fin.split("-")
+    total = (int(annee_fin) - int(annee_debut)) * 12 + (int(mois_fin) - int(mois_debut)) + 1
+
+    annees = total // 12
+    mois = total % 12
+
+    morceaux = []
+    if annees == 1:
+        morceaux.append("1 an")
+    elif annees > 1:
+        morceaux.append(str(annees) + " ans")
+    if mois > 0:
+        morceaux.append(str(mois) + " mois")
+    return " ".join(morceaux)
 
 
 def decouper_paragraphes(texte):
@@ -150,10 +201,18 @@ def decouper_paragraphes(texte):
     >>> decouper_paragraphes("Bonjour\\ntout le monde.\\n\\n\\nSecond.\\n")
     ['Bonjour tout le monde.', 'Second.']
     """
-    # À FAIRE (étape 1)
-    # Indice : Une ligne vide est une ligne dont line.strip() == "". Accumulez les lignes du
-    #          paragraphe courant dans une liste ; à chaque ligne vide, fermez le paragraphe.
-    raise AFaire(1, "decouper_paragraphes")
+    paragraphes = []
+    courant = []
+    for ligne in texte.splitlines():
+        if ligne.strip() == "":
+            if courant:
+                paragraphes.append(" ".join(courant))
+                courant = []
+        else:
+            courant.append(ligne.strip())
+    if courant:
+        paragraphes.append(" ".join(courant))
+    return paragraphes
 
 
 def extraire_resume(texte, longueur=160):
@@ -169,10 +228,20 @@ def extraire_resume(texte, longueur=160):
     >>> extraire_resume("un deux trois quatre", 12)
     'un deux…'
     """
-    # À FAIRE (étape 1)
-    # Indice : " ".join(texte.split()) normalise les espaces. Ajoutez ensuite les mots un à un
-    #          tant que la longueur reste <= longueur.
-    raise AFaire(1, "extraire_resume")
+    texte = " ".join(texte.split())
+    if len(texte) <= longueur:
+        return texte
+
+    resume = ""
+    for mot in texte.split():
+        if resume == "":
+            candidat = mot
+        else:
+            candidat = resume + " " + mot
+        if len(candidat) > longueur:
+            break
+        resume = candidat
+    return resume + "…"
 
 
 def paginer(nb_elements, page, par_page):
@@ -188,7 +257,23 @@ def paginer(nb_elements, page, par_page):
     >>> paginer(12, 2, 5)
     {'page': 2, 'nb_pages': 3, 'decalage': 5, 'precedente': 1, 'suivante': 3}
     """
-    # À FAIRE (étape 1)
-    # Indice : nb_pages = math.ceil(nb_elements / par_page), mais jamais moins de 1.
-    #          min() et max() ramènent la page dans l'intervalle.
-    raise AFaire(1, "paginer")
+    nb_pages = max(1, math.ceil(nb_elements / par_page))
+    page = max(1, min(page, nb_pages))
+    decalage = (page - 1) * par_page
+
+    if page > 1:
+        precedente = page - 1
+    else:
+        precedente = None
+    if page < nb_pages:
+        suivante = page + 1
+    else:
+        suivante = None
+
+    return {
+        "page": page,
+        "nb_pages": nb_pages,
+        "decalage": decalage,
+        "precedente": precedente,
+        "suivante": suivante,
+    }
