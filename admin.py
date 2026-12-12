@@ -2,11 +2,11 @@
 
 Vous seul(e) devez pouvoir écrire un article ou lire vos messages.
 Principe :
-  1. /admin/connexion vérifie l'identifiant et le mot de passe ;
-  2. s'ils sont bons, on écrit session["admin"] = identifiant. Flask range
+1. /admin/connexion vérifie l'identifiant et le mot de passe ;
+2. s'ils sont bons, on écrit session["admin"] = identifiant. Flask range
      la session dans un cookie SIGNÉ avec la clé secrète : le visiteur peut
      le lire mais pas le falsifier ;
-  3. chaque route protégée porte le décorateur @login_requis (fourni), qui
+3. chaque route protégée porte le décorateur @login_requis (fourni), qui
      renvoie vers /admin/connexion si session ne contient pas "admin".
 
 Les routes qui MODIFIENT quelque chose n'acceptent que POST : un simple
@@ -62,9 +62,14 @@ def verifier_admin(identifiant, mot_de_passe):
     """True si le couple identifiant / mot de passe est celui de la table
     admin. Le mot de passe stocké est un HACHAGE : on ne le compare pas
     avec ==, on appelle check_password_hash(hachage, mot_de_passe)."""
-    # À FAIRE (étape 5)
-    # Indice : db.requete(...) renvoie None si la table admin est vide : renvoyez alors False.
-    raise AFaire(5, "verifier_admin")
+    lignes = db.requete(
+        "SELECT identifiant, mot_de_passe_hash FROM admin WHERE identifiant = ?",
+        (identifiant,),
+    )
+    if not lignes:
+        return False
+    ligne = lignes[0]
+    return bool(check_password_hash(ligne["mot_de_passe_hash"], mot_de_passe))
 
 
 @admin.route("/connexion", methods=["GET", "POST"])
@@ -72,16 +77,26 @@ def connexion():
     """Gabarit admin/connexion.html (aucune variable).
 
     POST, champs "identifiant" et "mot_de_passe" :
-      - corrects : session["admin"] = identifiant, flash("Bienvenue !", "succes"),
+- corrects : session["admin"] = identifiant, flash("Bienvenue !", "succes"),
         puis redirect vers l'adresse request.args["suivant"] si elle est donnée
         ET commence par "/admin/", sinon vers le tableau de bord ;
-      - incorrects : flash("Identifiant ou mot de passe incorrect.", "erreur")
+- incorrects : flash("Identifiant ou mot de passe incorrect.", "erreur")
         et le formulaire à nouveau, avec le code 401.
     """
-    # À FAIRE (étape 5)
-    # Indice : Vérifier que "suivant" commence par "/admin/" empêche un lien piégé de vous
-    #          renvoyer, après connexion, vers un autre site (« open redirect »).
-    raise AFaire(5, "connexion")
+    if request.method == "POST":
+        identifiant = request.form.get("identifiant", "").strip()
+        mot_de_passe = request.form.get("mot_de_passe", "")
+        if verifier_admin(identifiant, mot_de_passe):
+            session["admin"] = identifiant
+            flash("Bienvenue !", "succes")
+            suivant = request.args.get("suivant", "")
+            if suivant.startswith("/admin/"):
+                return redirect(suivant)
+            return redirect(url_for("admin.tableau"))
+        flash("Identifiant ou mot de passe incorrect.", "erreur")
+        return render_template("admin/connexion.html"), 401
+
+    return render_template("admin/connexion.html")
 
 
 @admin.route("/")
@@ -89,17 +104,28 @@ def connexion():
 def tableau():
     """Gabarit admin/tableau.html ; variables : nb_publies, nb_brouillons,
     nb_non_lus (trois entiers)."""
-    # À FAIRE (étape 5)
-    # Indice : Brouillons = tous les articles moins les publiés.
-    raise AFaire(5, "tableau")
+    nb_publies = db.compter_articles()
+    tous_articles = db.requete("SELECT id, publie FROM articles")
+    nb_brouillons = sum(1 for a in tous_articles if not a["publie"])
+    tous_messages = db.lister_messages()
+    nb_non_lus = sum(1 for m in tous_messages if not m["lu"])
+    return render_template(
+        "admin/tableau.html",
+        nb_publies=nb_publies,
+        nb_brouillons=nb_brouillons,
+        nb_non_lus=nb_non_lus,
+    )
 
 
 @admin.route("/articles")
 @login_requis
 def articles():
     """Gabarit admin/articles.html ; variable : articles (TOUS, brouillons compris)."""
-    # À FAIRE (étape 5)
-    raise AFaire(5, "articles")
+    tous_articles = db.requete("SELECT * FROM articles ORDER BY id DESC")
+    return render_template(
+        "admin/articles.html",
+        articles=tous_articles,
+    )
 
 
 def lire_formulaire_article(formulaire):
@@ -111,8 +137,20 @@ def lire_formulaire_article(formulaire):
               "contenu" → "Le contenu est obligatoire." si vide.
     Une case à cocher non cochée n'est PAS envoyée par le navigateur.
     """
-    # À FAIRE (étape 5)
-    raise AFaire(5, "lire_formulaire_article")
+    titre = formulaire.get("titre", "").strip()
+    contenu = formulaire.get("contenu", "").strip()
+    publie = "publie" in formulaire
+    valeurs = {
+        "titre": titre,
+        "contenu": contenu,
+        "publie": publie,
+    }
+    erreurs = {}
+    if not titre:
+        erreurs["titre"] = "Le titre est obligatoire."
+    if not contenu:
+        erreurs["contenu"] = "Le contenu est obligatoire."
+    return valeurs, erreurs
 
 
 @admin.route("/articles/nouveau", methods=["GET", "POST"])
@@ -125,8 +163,32 @@ def nouvel_article():
     gabarit, code 400 ; sinon creer_article, flash("Article créé.", "succes"),
     redirect vers la liste des articles d'administration.
     """
-    # À FAIRE (étape 5)
-    raise AFaire(5, "nouvel_article")
+    if request.method == "POST":
+        valeurs, erreurs = lire_formulaire_article(request.form)
+        if erreurs:
+            return (
+                render_template(
+                    "admin/article_form.html",
+                    valeurs=valeurs,
+                    erreurs=erreurs,
+                    article=None,
+                ),
+                400,
+            )
+        db.creer_article(
+            valeurs["titre"],
+            valeurs["contenu"],
+            publie=valeurs["publie"],
+        )
+        flash("Article créé.", "succes")
+        return redirect(url_for("admin.articles"))
+
+    return render_template(
+        "admin/article_form.html",
+        valeurs={"titre": "", "contenu": "", "publie": False},
+        erreurs={},
+        article=None,
+    )
 
 
 @admin.route("/articles/<int:id_article>/modifier", methods=["GET", "POST"])
@@ -136,9 +198,42 @@ def modifier_article(id_article):
     Article inconnu → 404. GET : le formulaire pré-rempli (valeurs = titre,
     contenu, publie de l'article). POST : comme nouvel_article, mais
     modifier_article et flash("Article modifié.", "succes")."""
-    # À FAIRE (étape 5)
-    # Indice : <int:id_article> dans l'URL : Flask convertit en entier et donne 404 si ce n'en est pas un.
-    raise AFaire(5, "modifier_article")
+    billet = db.article_par_id(id_article)
+    if billet is None:
+        abort(404)
+
+    if request.method == "POST":
+        valeurs, erreurs = lire_formulaire_article(request.form)
+        if erreurs:
+            return (
+                render_template(
+                    "admin/article_form.html",
+                    valeurs=valeurs,
+                    erreurs=erreurs,
+                    article=billet,
+                ),
+                400,
+            )
+        db.modifier_article(
+            id_article,
+            valeurs["titre"],
+            valeurs["contenu"],
+            publie=valeurs["publie"],
+        )
+        flash("Article modifié.", "succes")
+        return redirect(url_for("admin.articles"))
+
+    valeurs = {
+        "titre": billet["titre"],
+        "contenu": billet["contenu"],
+        "publie": bool(billet["publie"]),
+    }
+    return render_template(
+        "admin/article_form.html",
+        valeurs=valeurs,
+        erreurs={},
+        article=billet,
+    )
 
 
 @admin.route("/articles/<int:id_article>/supprimer", methods=["POST"])
@@ -146,8 +241,12 @@ def modifier_article(id_article):
 def supprimer_article(id_article):
     """POST seulement. Article inconnu → 404 ; sinon supprimer_article,
     flash("Article supprimé.", "succes"), redirect vers la liste."""
-    # À FAIRE (étape 5)
-    raise AFaire(5, "supprimer_article")
+    billet = db.article_par_id(id_article)
+    if billet is None:
+        abort(404)
+    db.supprimer_article(id_article)
+    flash("Article supprimé.", "succes")
+    return redirect(url_for("admin.articles"))
 
 
 @admin.route("/messages/<int:id_message>/lu", methods=["POST"])
@@ -155,5 +254,11 @@ def supprimer_article(id_article):
 def message_lu(id_message):
     """POST seulement. Message inconnu → 404 ; sinon marquer_lu puis
     redirect vers la liste des messages (pas de flash)."""
-    # À FAIRE (étape 5)
-    raise AFaire(5, "message_lu")
+    lignes = db.requete(
+        "SELECT id FROM messages WHERE id = ?",
+        (id_message,),
+    )
+    if not lignes:
+        abort(404)
+    db.marquer_lu(id_message)
+    return redirect(url_for("admin.messages"))
