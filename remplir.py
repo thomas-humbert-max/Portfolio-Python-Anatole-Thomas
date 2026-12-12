@@ -18,34 +18,47 @@ from config import Config
 
 PROFIL = {
     "nom": "Thomas Humbert",
-    "titre": "Étudiant ingénieur — développement logiciel",
-    "bio": "Je termine ma deuxième année d'école d'ingénieurs. J'aime les "
-           "programmes simples qui rendent service, et je cherche un stage "
-           "de quatre mois en développement Python à partir de juin.",
+    "titre": "Élève ingénieur en génie thermique et énergétique — alternant CVC",
+    "bio": "Élève ingénieur à l'INSA Strasbourg en alternance dans un bureau "
+           "d'études CVCS. Je dimensionne des installations de chauffage, de "
+           "ventilation et de plomberie, et je développe mes propres outils de "
+           "calcul pour gagner du temps et fiabiliser les études.",
     "email": "thomas.humbert@insa-strasbourg.fr",
     "ville": "Strasbourg",
     "github": "https://github.com/thomas-humbert-max",
-    "linkedin": "www.linkedin.com/in/thomas-humbert-b4102a295",
+    "linkedin": "https://www.linkedin.com/in/thomas-humbert-b4102a295",
 }
 
 # (categorie, titre, organisation, lieu, debut, fin, description)
 EXPERIENCES = [
-    ("pro", "Stage d'été — assistante informatique", "Mairie de Sélestat",
-     "Sélestat", "2025-07", "2025-08",
-     "Inventaire du parc informatique, script Python de suivi des prêts de matériel."),
-    ("pro", "Animatrice de colonie de vacances", "Ligue de l'enseignement",
-     "Vosges", "2024-07", "2024-08", "Encadrement d'enfants de 8 à 12 ans."),
-    ("formation", "Cycle ingénieur", "INSA Strasbourg", "Strasbourg",
-     "2024-09", None, "Cours de programmation Python, C et C++."),
-    ("formation", "Baccalauréat général", "Lycée Kléber", "Strasbourg",
-     "2021-09", "2024-06", "Spécialités mathématiques et NSI, mention bien."),
+    ("pro", "Assistant chargé de projet CVCS (alternance)", "Illios Ingénierie",
+     "Strasbourg", "2026-09", None,
+     "Bureau d'études : coordination et appui sur plusieurs lots techniques, "
+     "études thermiques, notes de calcul et schémas de principe."),
+    ("pro", "Alternant en bureau d'exécution CVC", "Stallini",  # À VÉRIFIER : intitulé exact
+     "Mulhouse", "2023-09", "2026-08",
+     "Dimensionnement des réseaux de chauffage et de plomberie, sélection de "
+     "pompes, schémas de principe pour des bâtiments collectifs."),
+    ("formation", "Cycle ingénieur — Génie thermique, énergétique et environnement",
+     "INSA Strasbourg", "Strasbourg", "2026-09", None,
+     "Formation par apprentissage : thermique du bâtiment, hydronique, "
+     "installations électriques, programmation Python."),
+    ("formation", "BUT Métiers de la transition et de l'efficacité énergétiques",
+     "IUT de Colmar", "Colmar", "2023-09", "2026-06",  # À VÉRIFIER : mois de fin
+     "Parcours Optimisation énergétique pour le bâtiment et l'industrie, "
+     "en alternance."),
 ]
 
-# (nom, categorie, niveau de 1 à 5)
+# (nom, categorie, niveau de 1 à 5)   À VÉRIFIER : tous les niveaux
 COMPETENCES = [
-    ("Python", "Langages", 4), ("C", "Langages", 3), ("SQL", "Langages", 2),
-    ("Git", "Outils", 3), ("Flask", "Outils", 3), ("Linux", "Outils", 2),
-    ("Anglais", "Langues", 4), ("Allemand", "Langues", 2),
+    ("Dimensionnement hydraulique", "Génie climatique", 4),
+    ("Sélection de pompes", "Génie climatique", 4),
+    ("Thermique du bâtiment", "Génie climatique", 3),
+    ("Simulation thermique dynamique (Pléiades)", "Génie climatique", 3),
+    ("Python", "Langages", 3), ("SQL", "Langages", 2),
+    ("HTML / JavaScript", "Langages", 3), ("AutoLISP", "Langages", 2),
+    ("AutoCAD", "Outils", 4), ("Excel", "Outils", 4),
+    ("Git", "Outils", 2), ("Flask", "Outils", 2),
 ]
 
 # (titre, slug, resume, description, technologies, lien_code, lien_demo, date)
@@ -56,37 +69,46 @@ PROJETS = [
      "les données sont rangées dans une base SQLite.\n\n"
      "Il comporte un blog, un formulaire de contact, un espace "
      "d'administration protégé par mot de passe et une API JSON.",
-     "Python, Flask, SQLite, HTML", "https://github.com/exemple/portfolio", None, "2026-12"),
-    ("Gestion d'une bibliothèque", "gestion-bibliotheque",
-     "Un programme en console pour gérer les prêts de livres d'une association.",
-     "Les livres et les adhérents sont enregistrés dans des fichiers CSV.\n\n"
-     "Le programme signale les retards et produit des statistiques.",
-     "Python, CSV", None, None, "2026-03"),
-    ("Analyse des ventes d'une boulangerie", "ventes-boulangerie",
-     "Tableaux et graphiques des ventes sur un an, avec Pandas et Matplotlib.",
-     "Projet du module Python : nettoyage des données, ventes par jour de la "
-     "semaine et par saison, prévision simple.",
-     "Python, Pandas, Matplotlib", None, None, "2026-05"),
-    ("Jeu du serpent", "jeu-serpent",
-     "Le moteur d'un jeu du serpent en C, avec une interface graphique raylib.",
-     "Projet du module C : grille allouée dynamiquement, scores sauvegardés "
-     "dans un fichier.",
-     "C, raylib", None, None, "2025-12"),
+     "Python, Flask, SQLite, HTML",
+     "https://github.com/thomas-humbert-max/Portfolio-Python-Anatole-Thomas", None, "2026-12"),
+    ("Outil de dimensionnement des chutes EU/EV", "chutes-eu-ev",
+     "Calcul des diamètres de chutes et de collecteurs d'eaux usées selon le NF DTU 60.11.",
+     "Application web qui applique la méthode du DTU 60.11 : débits de base des "
+     "appareils, coefficients de simultanéité, choix des diamètres.\n\n"
+     "Elle est accompagnée d'une fiche méthode pour les nouveaux arrivants.",
+     "HTML, JavaScript", None, None, "2026-07"),
+    ("Sélection de pompes", "selection-pompes",
+     "Calcul de la HMT et tracé du point de fonctionnement d'une pompe.",
+     "Outil de calcul des pertes de charge d'un réseau, de la hauteur "
+     "manométrique totale et du point de fonctionnement sur la courbe pompe.\n\n"
+     "Utilisé pour le chauffage, le bouclage ECS et la surpression.",
+     "HTML, JavaScript", None, None, "2026-07"),
+    ("Routines AutoLISP pour AutoCAD", "routines-autolisp",
+     "Commandes AutoCAD sur mesure pour mesurer et coter plus vite les plans.",
+     "Boîte à outils de routines AutoLISP pour les mesures et les cotations "
+     "répétitives sur les plans de réseaux.",
+     "AutoLISP, AutoCAD", None, None, "2026-09"),
+    ("Application de dimensionnement du chauffage", "dimensionnement-chauffage",
+     "Étude de réseau, radiateurs EN 442 et plancher chauffant, en ligne.",
+     "Application web hébergée sur Netlify, avec une base de données de "
+     "radiateurs de plusieurs fabricants.",
+     "HTML, JavaScript, JSON", None, None, "2026-11"),  # À VÉRIFIER : lien_demo Netlify
 ]
 
 # (titre, slug, contenu, publie, cree_le)
 ARTICLES = [
     ("Pourquoi un portfolio ?", "pourquoi-un-portfolio",
      "Un CV tient sur une page. Un portfolio montre ce que l'on sait faire.\n\n"
-     "Dans cet article, j'explique comment j'ai conçu ce site, et pourquoi "
-     "j'ai choisi d'écrire moi-même le serveur plutôt que d'utiliser un "
-     "générateur de site tout prêt.", 1, "2026-10-20 18:30"),
+     "En bureau d'études, je crée souvent mes propres outils de calcul. Ce site "
+     "les rassemble, et j'en ai écrit moi-même le serveur en Python.",
+     1, "2026-12-12 15:00"),
     ("Ce que j'ai appris sur SQL", "appris-sur-sql",
      "SELECT, INSERT, UPDATE, DELETE : quatre mots suffisent pour commencer.\n\n"
      "Le plus important : ne jamais coller une valeur dans une requête, "
-     "toujours utiliser des paramètres.", 1, "2026-10-27 09:15"),
-    ("Brouillon : mon stage", "brouillon-stage",
-     "Article pas encore terminé.", 0, "2026-11-02 10:00"),
+     "toujours utiliser des paramètres, pour éviter l'injection SQL.",
+     1, "2026-12-12 15:10"),
+    ("Brouillon : mes outils de calcul", "brouillon-outils",
+     "Article pas encore terminé.", 0, "2026-12-12 15:20"),
 ]
 
 
