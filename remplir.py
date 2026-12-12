@@ -17,15 +17,15 @@ import sqlite3
 from config import Config
 
 PROFIL = {
-    "nom": "Camille Martin",
-    "titre": "Étudiante ingénieure — développement logiciel",
+    "nom": "Thomas Humbert",
+    "titre": "Étudiant ingénieur — développement logiciel",
     "bio": "Je termine ma deuxième année d'école d'ingénieurs. J'aime les "
            "programmes simples qui rendent service, et je cherche un stage "
            "de quatre mois en développement Python à partir de juin.",
-    "email": "camille.martin@exemple.fr",
+    "email": "thomas.humbert@insa-strasbourg.fr",
     "ville": "Strasbourg",
-    "github": "https://github.com/exemple",
-    "linkedin": None,
+    "github": "https://github.com/thomas-humbert-max",
+    "linkedin": "www.linkedin.com/in/thomas-humbert-b4102a295",
 }
 
 # (categorie, titre, organisation, lieu, debut, fin, description)
