@@ -30,22 +30,35 @@ PROFIL = {
 # (categorie, titre, organisation, lieu, debut, fin, description)
 EXPERIENCES = [
     ("pro", "Chargé d'affaires", "Antway",
-     "Kilstett", "09/2026", "08/2029",
+     "Kilstett", "2026-09", "2029-08",
      "Chargé d'affaires en génie climatique en alternance"),
+    ("pro", "Auditeur Thermicien", "Panoramic Ingénierie",
+     "Nantes", "2025-09", "2026-08",
+     "Auditeur thermicien au sein d'un cabinet de maîtrise d'oeuvre."),
     ("pro", "Chef de chantiers CVC - Plomberie", "Hervé-Thermique",
-     "Nantes", "09/2024", "08/2025",
+     "Nantes", "2024-09", "2025-08",
      "Responsable de deux chantiers à Nantes pour les lots CVC-Plomberie : 850 K€ et 1,2 M€"),
     ("formation", "Cycle ingénieur", "INSA Strasbourg", "Strasbourg",
      "2024-09", None, "Cours de programmation Python, C et C++."),
     ("formation", "BUT Métiers de la transition et de l'efficacité énergétique", "IUT Nantes", "Carquefou",
-     "09-2022", "08-2026", "Formation en efficacité énergétique et thermique du bâtiment."),
+     "2022-09", "2026-08", "Formation en efficacité énergétique et thermique du bâtiment."),
 ]
 
 # (nom, categorie, niveau de 1 à 5)
 COMPETENCES = [
-    ("CVC", "Langages", 5), ("Mécanique des fluides", "Langages", 4), ("Thermique", "Langages", 4),
-    ("Électricité", "Outils", 3), ("Thermodynamique", "Outils", 4), ("Python", "Outils", 2.5),
-    ("Anglais", "B2", 4),
+    ("CVC", "Génie climatique", 5),
+    ("Plomberie", "Génie climatique", 4),
+    ("Anglais", "Langues", 4),
+    ("Thermique", "Énergétique", 4),
+    ("Mécanique des fluides", "Énergétique", 4),
+    ("Python", "Informatique", 3),
+    ("Revit", "Informatique", 4),
+    ("AutoCAD", "Informatique", 4),
+    ("ANSYS", "Informatique", 3),
+    ("Dialux", "Informatique", 4),
+    ("Suite office", "Informatique", 5),
+    ("Perrenoud", "Informatique", 5),
+    ("Pleiades", "Informatique", 4),
 ]
 
 # (titre, slug, resume, description, technologies, lien_code, lien_demo, date)
