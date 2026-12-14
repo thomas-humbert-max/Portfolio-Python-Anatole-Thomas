@@ -81,8 +81,7 @@ PROJETS = [
      "CVC, Plomberie", None, None, "2024"),
     ("Amaryllis", "amaryllis",
      "En charge du lot Chauffage ventilation et plomberie d'un chantier de 101 logements répartis sur 5 bâtiments.",
-     "Montant 1,2 M€\n\n"
-     "semaine et par saison, prévision simple.",
+     "Montant 1,2 M€\n\n",
      "CVC, Plomberie", None, None, "2024"),
    
 ]
