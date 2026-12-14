@@ -38,10 +38,10 @@ EXPERIENCES = [
     ("pro", "Chef de chantiers CVC - Plomberie", "Hervé-Thermique",
      "Nantes", "2024-09", "2025-08",
      "Responsable de deux chantiers à Nantes pour les lots CVC-Plomberie : 850 K€ et 1,2 M€"),
-    ("formation", "Cycle ingénieur", "INSA Strasbourg", "Strasbourg",
-     "2024-09", None, "Cours de programmation Python, C et C++."),
-    ("formation", "BUT Métiers de la transition et de l'efficacité énergétique", "IUT Nantes", "Carquefou",
-     "2022-09", "2026-08", "Formation en efficacité énergétique et thermique du bâtiment."),
+    ("formation", "Cycle ingénieur spécialisé en génie thermique énergétique et environnement", "INSA Strasbourg", "Strasbourg",
+     "2026-09", None, "Transfert de chaleur, Mécaniques des fluides et Thermodynamique."),
+    ("formation", "BUT Métiers de la transition et de l'efficacité énergétiques", "IUT Nantes", "Carquefou",
+     "2022-09", "2026-08", "CVC, Génie climatique, Électricité"),
 ]
 
 # (nom, categorie, niveau de 1 à 5)
@@ -70,6 +70,10 @@ PROJETS = [
      "Il comporte un blog, un formulaire de contact, un espace "
      "d'administration protégé par mot de passe et une API JSON.",
      "Python, Flask, SQLite, HTML", "https://github.com/exemple/portfolio", None, "2026-12"),
+    ("Eurovia 16", "eurovia 16",
+         "Chargé d'affaire pour le lot plomberie du chantier Eurovia 16 à Ensisheim.",
+         "Montant : 1.4 M€ \n\n",
+         "Plomberie, Gestion de projets et d'équipes", None, None, "2026"),
     ("Laome", "laome",
      "En charge du lot Chauffage ventilation et plomberie d'un chantier de 62 logements composés d'une crèche et locaux commerciaux.",
      "Montant : 850 K€ \n\n",
