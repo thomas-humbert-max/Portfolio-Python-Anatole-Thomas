@@ -50,6 +50,7 @@ COMPETENCES = [
     ("Plomberie", "Génie climatique", 4),
     ("Anglais", "Langues", 4),
     ("Thermique", "Énergétique", 4),
+    ("Thermodynamique", "Énergétique", 4),
     ("Mécanique des fluides", "Énergétique", 4),
     ("Python", "Informatique", 3),
     ("Revit", "Informatique", 4),
