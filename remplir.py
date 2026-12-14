@@ -17,35 +17,35 @@ import sqlite3
 from config import Config
 
 PROFIL = {
-    "nom": "Camille Martin",
-    "titre": "Étudiante ingénieure — développement logiciel",
-    "bio": "Je termine ma deuxième année d'école d'ingénieurs. J'aime les "
-           "programmes simples qui rendent service, et je cherche un stage "
-           "de quatre mois en développement Python à partir de juin.",
-    "email": "camille.martin@exemple.fr",
+    "nom": "Anatole BILLIET",
+    "titre": "Étudiant ingénieur en génie thermique énergétique et environnement en alternance chez Antway",
+    "bio": "Actuellement en première année à l'INSA de Strasbourg. "
+           "Je recherche un stage entre 9 et 12 semaines afin de réaliser une mobilité internationale.",
+    "email": "anatole.billiet@laposte.net",
     "ville": "Strasbourg",
-    "github": "https://github.com/exemple",
-    "linkedin": None,
+    "github": "https://github.com/thomas-humbert-max/Portfolio-Python-Anatole-Thomas",
+    "linkedin": "https://www.linkedin.com/in/anatole-billiet-944720241/",
 }
 
 # (categorie, titre, organisation, lieu, debut, fin, description)
 EXPERIENCES = [
-    ("pro", "Stage d'été — assistante informatique", "Mairie de Sélestat",
-     "Sélestat", "2025-07", "2025-08",
-     "Inventaire du parc informatique, script Python de suivi des prêts de matériel."),
-    ("pro", "Animatrice de colonie de vacances", "Ligue de l'enseignement",
-     "Vosges", "2024-07", "2024-08", "Encadrement d'enfants de 8 à 12 ans."),
+    ("pro", "Chargé d'affaires", "Antway",
+     "Kilstett", "09/2026", "08/2029",
+     "Chargé d'affaires en génie climatique en alternance"),
+    ("pro", "Chef de chantiers CVC - Plomberie", "Hervé-Thermique",
+     "Nantes", "09/2024", "08/2025",
+     "Responsable de deux chantiers à Nantes pour les lots CVC-Plomberie : 850 K€ et 1,2 M€"),
     ("formation", "Cycle ingénieur", "INSA Strasbourg", "Strasbourg",
      "2024-09", None, "Cours de programmation Python, C et C++."),
-    ("formation", "Baccalauréat général", "Lycée Kléber", "Strasbourg",
-     "2021-09", "2024-06", "Spécialités mathématiques et NSI, mention bien."),
+    ("formation", "BUT Métiers de la transition et de l'efficacité énergétique", "IUT Nantes", "Carquefou",
+     "09-2022", "08-2026", "Formation en efficacité énergétique et thermique du bâtiment."),
 ]
 
 # (nom, categorie, niveau de 1 à 5)
 COMPETENCES = [
-    ("Python", "Langages", 4), ("C", "Langages", 3), ("SQL", "Langages", 2),
-    ("Git", "Outils", 3), ("Flask", "Outils", 3), ("Linux", "Outils", 2),
-    ("Anglais", "Langues", 4), ("Allemand", "Langues", 2),
+    ("CVC", "Langages", 5), ("Mécanique des fluides", "Langages", 4), ("Thermique", "Langages", 4),
+    ("Électricité", "Outils", 3), ("Thermodynamique", "Outils", 4), ("Python", "Outils", 2.5),
+    ("Anglais", "B2", 4),
 ]
 
 # (titre, slug, resume, description, technologies, lien_code, lien_demo, date)
