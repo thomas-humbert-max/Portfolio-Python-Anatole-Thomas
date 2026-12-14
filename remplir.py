@@ -57,21 +57,16 @@ PROJETS = [
      "Il comporte un blog, un formulaire de contact, un espace "
      "d'administration protégé par mot de passe et une API JSON.",
      "Python, Flask, SQLite, HTML", "https://github.com/exemple/portfolio", None, "2026-12"),
-    ("Gestion d'une bibliothèque", "gestion-bibliotheque",
-     "Un programme en console pour gérer les prêts de livres d'une association.",
-     "Les livres et les adhérents sont enregistrés dans des fichiers CSV.\n\n"
-     "Le programme signale les retards et produit des statistiques.",
-     "Python, CSV", None, None, "2026-03"),
-    ("Analyse des ventes d'une boulangerie", "ventes-boulangerie",
-     "Tableaux et graphiques des ventes sur un an, avec Pandas et Matplotlib.",
-     "Projet du module Python : nettoyage des données, ventes par jour de la "
+    ("Laome", "laome",
+     "En charge du lot Chauffage ventilation et plomberie d'un chantier de 62 logements composés d'une crèche et locaux commerciaux.",
+     "Montant : 850 K€ \n\n",
+     "CVC, Plomberie", None, None, "2024"),
+    ("Amaryllis", "amaryllis",
+     "En charge du lot Chauffage ventilation et plomberie d'un chantier de 101 logements répartis sur 5 bâtiments.",
+     "Montant 1,2 M€\n\n"
      "semaine et par saison, prévision simple.",
-     "Python, Pandas, Matplotlib", None, None, "2026-05"),
-    ("Jeu du serpent", "jeu-serpent",
-     "Le moteur d'un jeu du serpent en C, avec une interface graphique raylib.",
-     "Projet du module C : grille allouée dynamiquement, scores sauvegardés "
-     "dans un fichier.",
-     "C, raylib", None, None, "2025-12"),
+     "CVC, Plomberie", None, None, "2024"),
+   
 ]
 
 # (titre, slug, contenu, publie, cree_le)
