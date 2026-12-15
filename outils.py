@@ -57,16 +57,17 @@ def slugifier(titre):
     ne sont ni des lettres ni des chiffres devient UN seul tiret ; pas de
     tiret au début ni à la fin ; « sans-titre » si rien ne reste.
     """
+    # NFKD sépare « é » en « e » + accent ; encode ascii supprime l'accent
     sans_accents = unicodedata.normalize("NFKD", titre).encode("ascii", "ignore").decode()
     sans_accents = sans_accents.lower()
     slug = ""
     for c in sans_accents:
-        if c.isalnum():
+        if c.isalnum():                  # lettre ou chiffre : on garde
             slug = slug + c
-        elif not slug.endswith("-"):
+        elif not slug.endswith("-"):     # sinon un tiret, jamais deux de suite
             slug = slug + "-"
-    slug = slug.strip("-")
-    if slug == "":
+    slug = slug.strip("-")               # pas de tiret au début ni à la fin
+    if slug == "":                       # cas « ??? »
         return "sans-titre"
     return slug
 
@@ -87,7 +88,7 @@ def email_valide(email):
         return False
     if email.count("@") != 1:
         return False
-    avant, apres = email.split("@")
+    avant, apres = email.split("@")      # on coupe en deux autour du @
     if avant == "":
         return False
     if "." not in apres:
@@ -149,9 +150,9 @@ def formater_periode(debut, fin):
     """
     def formater_date(date):
         annee, mois = date.split("-")
-        return MOIS[int(mois) - 1] + " " + annee
+        return MOIS[int(mois) - 1] + " " + annee    # -1 car la liste commence à 0
 
-    if fin is None:
+    if fin is None:                      # None = période encore en cours
         texte_fin = "aujourd'hui"
     else:
         texte_fin = formater_date(fin)
@@ -172,6 +173,7 @@ def duree(debut, fin, aujourdhui):
     >>> duree("2023-09", None, "2026-11")
     '3 ans 3 mois'
     """
+    # aujourdhui est un paramètre (pas date.today()) pour que la fonction soit testable
     if fin is None:
         fin = aujourdhui
 
@@ -179,16 +181,16 @@ def duree(debut, fin, aujourdhui):
     annee_fin, mois_fin = fin.split("-")
     total = (int(annee_fin) - int(annee_debut)) * 12 + (int(mois_fin) - int(mois_debut)) + 1
 
-    annees = total // 12
-    mois = total % 12
+    annees = total // 12                 # division entière
+    mois = total % 12                    # reste
 
     morceaux = []
     if annees == 1:
-        morceaux.append("1 an")
+        morceaux.append("1 an")          # singulier
     elif annees > 1:
         morceaux.append(str(annees) + " ans")
     if mois > 0:
-        morceaux.append(str(mois) + " mois")
+        morceaux.append(str(mois) + " mois")    # « mois » est invariable
     return " ".join(morceaux)
 
 
@@ -202,15 +204,15 @@ def decouper_paragraphes(texte):
     ['Bonjour tout le monde.', 'Second.']
     """
     paragraphes = []
-    courant = []
+    courant = []                         # lignes du paragraphe en cours
     for ligne in texte.splitlines():
-        if ligne.strip() == "":
+        if ligne.strip() == "":          # ligne vide → on ferme le paragraphe
             if courant:
                 paragraphes.append(" ".join(courant))
                 courant = []
         else:
             courant.append(ligne.strip())
-    if courant:
+    if courant:                          # dernier paragraphe, sans ligne vide après
         paragraphes.append(" ".join(courant))
     return paragraphes
 
@@ -228,7 +230,7 @@ def extraire_resume(texte, longueur=160):
     >>> extraire_resume("un deux trois quatre", 12)
     'un deux…'
     """
-    texte = " ".join(texte.split())
+    texte = " ".join(texte.split())      # réduit tous les espaces à un seul
     if len(texte) <= longueur:
         return texte
 
@@ -238,7 +240,7 @@ def extraire_resume(texte, longueur=160):
             candidat = mot
         else:
             candidat = resume + " " + mot
-        if len(candidat) > longueur:
+        if len(candidat) > longueur:     # le mot suivant ne tient plus : stop
             break
         resume = candidat
     return resume + "…"
@@ -258,17 +260,17 @@ def paginer(nb_elements, page, par_page):
     {'page': 2, 'nb_pages': 3, 'decalage': 5, 'precedente': 1, 'suivante': 3}
     """
     nb_pages = max(1, math.ceil(nb_elements / par_page))
-    page = max(1, min(page, nb_pages))
+    page = max(1, min(page, nb_pages))   # ?page=50 devient la dernière page
     decalage = (page - 1) * par_page
 
     if page > 1:
         precedente = page - 1
     else:
-        precedente = None
+        precedente = None                # pas de page avant la 1
     if page < nb_pages:
         suivante = page + 1
     else:
-        suivante = None
+        suivante = None                  # pas de page après la dernière
 
     return {
         "page": page,
