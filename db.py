@@ -112,15 +112,18 @@ def lire_profil():
     return requete("SELECT * FROM profil WHERE id = 1", une=True)
 
 
+# Expériences d'une catégorie, triées de la plus récente à la plus ancienne
 def lister_experiences(categorie):
     """Les expériences de la catégorie "pro" ou "formation", les plus
     récentes d'abord (tri sur la colonne debut, décroissant)."""
+    # La catégorie passe par « ? » : pas d'injection SQL possible
     return requete(
         "SELECT * FROM experiences WHERE categorie = ? ORDER BY debut DESC",
-        (categorie,),
+        (categorie,),                    # la virgule fait un tuple
     )
 
 
+# Regroupe les compétences dans un dict : {catégorie: [compétences]}
 def competences_par_categorie():
     """Les compétences regroupées par catégorie :
 
@@ -130,13 +133,14 @@ def competences_par_categorie():
     niveau décroissant, puis le nom (ordre alphabétique) à niveau égal.
     Chaque compétence ne contient que les clés "nom" et "niveau".
     """
+    # Le tri est fait par SQL ; Python ne fait que regrouper
     lignes = requete(
         "SELECT nom, categorie, niveau FROM competences ORDER BY categorie, niveau DESC, nom"
     )
     resultat = {}
     for ligne in lignes:
         cat = ligne["categorie"]
-        if cat not in resultat:
+        if cat not in resultat:          # première compétence de cette catégorie
             resultat[cat] = []
         resultat[cat].append({
             "nom": ligne["nom"],
@@ -148,6 +152,7 @@ def competences_par_categorie():
 # --------------------------------------------------------------------------
 # Projets
 # --------------------------------------------------------------------------
+# Tous les projets, avec filtre par techno et limite facultatifs
 def lister_projets(limite=None, techno=None):
     """Les projets, les plus récents d'abord (colonne date décroissante,
     puis id décroissant).
@@ -162,17 +167,20 @@ def lister_projets(limite=None, techno=None):
     projets = requete("SELECT * FROM projets ORDER BY date DESC, id DESC")
     resultat = []
     for projet in projets:
+        # "Python, Flask" devient ["Python", "Flask"]
         techs = liste_technologies(projet["technologies"])
         projet["technologies"] = techs
         if techno is not None:
+            # Filtre en Python, en comparant en minuscules
             if not any(t.lower() == techno.lower() for t in techs):
-                continue
+                continue                 # projet ignoré
         resultat.append(projet)
     if limite is not None:
-        return resultat[:limite]
+        return resultat[:limite]         # la limite s'applique après le filtre
     return resultat
 
 
+# Un seul projet, retrouvé par son slug ; None s'il n'existe pas
 def projet_par_slug(slug):
     """Le projet dont le slug est donné (technologies en liste), ou None."""
     projet = requete("SELECT * FROM projets WHERE slug = ?", (slug,), une=True)
@@ -182,49 +190,55 @@ def projet_par_slug(slug):
     return projet
 
 
+# Liste de toutes les technologies, sans doublon, pour les boutons de filtre
 def toutes_technologies():
     """Toutes les technologies citées par au moins un projet, sans doublon
     (en ignorant les majuscules : on garde la première écriture rencontrée),
     triées par ordre alphabétique sans tenir compte des majuscules."""
     projets = lister_projets()
     uniques = []
-    deja_vues = set()
+    deja_vues = set()                    # ensemble : recherche rapide des doublons
     for projet in projets:
         for tech in projet["technologies"]:
             cle = tech.lower()
             if cle not in deja_vues:
                 deja_vues.add(cle)
-                uniques.append(tech)
+                uniques.append(tech)     # on garde la première écriture
     return sorted(uniques, key=str.lower)
 
 
 # --------------------------------------------------------------------------
 # Articles du blog
 # --------------------------------------------------------------------------
+# Nombre d'articles, utilisé pour calculer la pagination
 def compter_articles(publies_seulement=True):
     """Nombre d'articles (seulement les publiés, ou tous)."""
     if publies_seulement:
         ligne = requete("SELECT COUNT(*) AS n FROM articles WHERE publie = 1", une=True)
     else:
         ligne = requete("SELECT COUNT(*) AS n FROM articles", une=True)
-    return ligne["n"]
+    return ligne["n"]                    # AS n nomme la colonne du résultat
 
 
+# Articles du plus récent au plus ancien, avec pagination facultative
 def lister_articles(publies_seulement=True, limite=None, decalage=0):
     """Les articles, du plus récent au plus ancien (cree_le décroissant,
     puis id décroissant). Avec `limite`, au plus `limite` articles à partir
     du rang `decalage` (pour la pagination)."""
+    # On construit la requête morceau par morceau ; seul du texte fixe est
+    # ajouté, les valeurs passent par « ? » : pas d'injection possible
     sql = "SELECT * FROM articles"
     params = []
     if publies_seulement:
-        sql += " WHERE publie = 1"
+        sql += " WHERE publie = 1"       # les brouillons sont exclus
     sql += " ORDER BY cree_le DESC, id DESC"
     if limite is not None:
-        sql += " LIMIT ? OFFSET ?"
+        sql += " LIMIT ? OFFSET ?"       # LIMIT = combien, OFFSET = combien sauter
         params.extend([limite, decalage])
     return requete(sql, tuple(params))
 
 
+# Un article par son slug ; les brouillons restent cachés par défaut
 def article_par_slug(slug, publies_seulement=True):
     """L'article dont le slug est donné, ou None. Un brouillon n'est
     renvoyé que si publies_seulement vaut False."""
@@ -237,34 +251,39 @@ def article_par_slug(slug, publies_seulement=True):
     return requete("SELECT * FROM articles WHERE slug = ?", (slug,), une=True)
 
 
+# Un article par son id, brouillon ou non (utilisé par l'admin)
 def article_par_id(id_article):
     """L'article (publié ou non) dont l'id est donné, ou None."""
     return requete("SELECT * FROM articles WHERE id = ?", (id_article,), une=True)
 
 
+# Trouve un slug libre : titre, puis titre-2, titre-3…
 def slug_disponible(titre):
     """Un slug pour `titre` qu'aucun article n'utilise encore :
     slugifier(titre), sinon le même suivi de -2, puis -3, etc."""
     base = slugifier(titre)
     candidat = base
     compteur = 2
+    # Tant qu'un article utilise déjà ce slug, on essaie le suivant
     while requete("SELECT id FROM articles WHERE slug = ?", (candidat,), une=True) is not None:
-        candidat = f"{base}-{compteur}"
+        candidat = f"{base}-{compteur}"  # f-string sans danger : pas de SQL ici
         compteur += 1
     return candidat
 
 
+# Ajoute un article et renvoie son id
 def creer_article(titre, contenu, publie):
     """Insère un article (cree_le = maintenant(), slug = slug_disponible)
     et renvoie son id. `publie` est un booléen : stockez 1 ou 0."""
     slug = slug_disponible(titre)
     curseur = executer(
         "INSERT INTO articles (titre, slug, contenu, publie, cree_le) VALUES (?, ?, ?, ?, ?)",
-        (titre, slug, contenu, 1 if publie else 0, maintenant()),
+        (titre, slug, contenu, 1 if publie else 0, maintenant()),   # booléen → 1 ou 0
     )
-    return curseur.lastrowid
+    return curseur.lastrowid             # id de la ligne qui vient d'être créée
 
 
+# Modifie un article ; le slug ne change pas pour garder les liens valides
 def modifier_article(id_article, titre, contenu, publie):
     """Met à jour titre, contenu, publie et modifie_le (= maintenant()).
     Le slug ne change PAS : les liens déjà partagés restent valides.
@@ -273,9 +292,10 @@ def modifier_article(id_article, titre, contenu, publie):
         "UPDATE articles SET titre = ?, contenu = ?, publie = ?, modifie_le = ? WHERE id = ?",
         (titre, contenu, 1 if publie else 0, maintenant(), id_article),
     )
-    return curseur.rowcount > 0
+    return curseur.rowcount > 0          # 0 ligne modifiée = article inexistant
 
 
+# Supprime un article ; True s'il existait
 def supprimer_article(id_article):
     """Supprime l'article. Renvoie True s'il existait, False sinon."""
     curseur = executer("DELETE FROM articles WHERE id = ?", (id_article,))
@@ -285,6 +305,7 @@ def supprimer_article(id_article):
 # --------------------------------------------------------------------------
 # Messages reçus par le formulaire de contact
 # --------------------------------------------------------------------------
+# Enregistre un message du formulaire de contact, non lu par défaut
 def ajouter_message(nom, email, sujet, contenu):
     """Enregistre un message (recu_le = maintenant(), lu = 0) ; renvoie son id."""
     curseur = executer(
@@ -294,18 +315,21 @@ def ajouter_message(nom, email, sujet, contenu):
     return curseur.lastrowid
 
 
+# Boîte de réception : non lus d'abord (lu = 0 avant lu = 1), puis les plus récents
 def lister_messages():
     """Tous les messages, les non lus d'abord, puis du plus récent au plus
     ancien (recu_le décroissant, puis id décroissant)."""
     return requete("SELECT * FROM messages ORDER BY lu ASC, recu_le DESC, id DESC")
 
 
+# Passe un message à « lu » ; True s'il existait
 def marquer_lu(id_message):
     """Marque le message comme lu. Renvoie True s'il existait."""
     curseur = executer("UPDATE messages SET lu = 1 WHERE id = ?", (id_message,))
     return curseur.rowcount > 0
 
 
+# Nombre de messages non lus, affiché dans le tableau de bord
 def compter_messages_non_lus():
     """Nombre de messages dont lu vaut 0."""
     ligne = requete("SELECT COUNT(*) AS n FROM messages WHERE lu = 0", une=True)

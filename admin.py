@@ -21,12 +21,14 @@ from werkzeug.security import check_password_hash
 import db
 from a_faire import AFaire
 
+# Groupe de routes « admin » : toutes les adresses commencent par /admin
 admin = Blueprint("admin", __name__)
 
 
 # --------------------------------------------------------------------------
 # Fourni
 # --------------------------------------------------------------------------
+# Décorateur : bloque la route si on n'est pas connecté
 def login_requis(vue):
     """Décorateur : la route n'est accessible qu'une fois connecté.
 
@@ -37,11 +39,13 @@ def login_requis(vue):
     @wraps(vue)
     def vue_protegee(*args, **kwargs):
         if "admin" not in session:
+            # Pas connecté : vers la connexion, en retenant la page demandée
             return redirect(url_for("admin.connexion", suivant=request.path))
         return vue(*args, **kwargs)
     return vue_protegee
 
 
+# Déconnexion : on vide la session (POST seulement)
 @admin.route("/deconnexion", methods=["POST"])
 def deconnexion():
     session.clear()
@@ -49,6 +53,7 @@ def deconnexion():
     return redirect(url_for("pages.accueil"))
 
 
+# Boîte de réception des messages
 @admin.route("/messages")
 @login_requis
 def messages():
@@ -58,20 +63,24 @@ def messages():
 # --------------------------------------------------------------------------
 # À écrire
 # --------------------------------------------------------------------------
+# Vérifie le couple identifiant / mot de passe
 def verifier_admin(identifiant, mot_de_passe):
     """True si le couple identifiant / mot de passe est celui de la table
     admin. Le mot de passe stocké est un HACHAGE : on ne le compare pas
     avec ==, on appelle check_password_hash(hachage, mot_de_passe)."""
+    # Attention : SQL hors de db.py
     lignes = db.requete(
         "SELECT identifiant, mot_de_passe_hash FROM admin WHERE identifiant = ?",
         (identifiant,),
     )
-    if not lignes:
+    if not lignes:                       # identifiant inconnu
         return False
     ligne = lignes[0]
+    # On compare les empreintes, jamais le mot de passe en clair
     return bool(check_password_hash(ligne["mot_de_passe_hash"], mot_de_passe))
 
 
+# Page de connexion : GET affiche le formulaire, POST vérifie
 @admin.route("/connexion", methods=["GET", "POST"])
 def connexion():
     """Gabarit admin/connexion.html (aucune variable).
@@ -85,27 +94,31 @@ def connexion():
     """
     if request.method == "POST":
         identifiant = request.form.get("identifiant", "").strip()
-        mot_de_passe = request.form.get("mot_de_passe", "")
+        mot_de_passe = request.form.get("mot_de_passe", "")   # pas de strip : un espace peut faire partie du mot de passe
         if verifier_admin(identifiant, mot_de_passe):
-            session["admin"] = identifiant
+            session["admin"] = identifiant   # ouvre la session (cookie signé)
             flash("Bienvenue !", "succes")
             suivant = request.args.get("suivant", "")
+            # On ne redirige que vers l'admin : bloque la redirection piégée
             if suivant.startswith("/admin/"):
                 return redirect(suivant)
             return redirect(url_for("admin.tableau"))
         flash("Identifiant ou mot de passe incorrect.", "erreur")
-        return render_template("admin/connexion.html"), 401
+        return render_template("admin/connexion.html"), 401   # 401 = non autorisé
 
     return render_template("admin/connexion.html")
 
 
+# Tableau de bord : nombre d'articles publiés, de brouillons et de messages non lus
 @admin.route("/")
 @login_requis
 def tableau():
     """Gabarit admin/tableau.html ; variables : nb_publies, nb_brouillons,
     nb_non_lus (trois entiers)."""
     nb_publies = db.compter_articles()
+    # Attention : SQL hors de db.py
     tous_articles = db.requete("SELECT id, publie FROM articles")
+    # On compte 1 pour chaque article non publié
     nb_brouillons = sum(1 for a in tous_articles if not a["publie"])
     tous_messages = db.lister_messages()
     nb_non_lus = sum(1 for m in tous_messages if not m["lu"])
@@ -117,10 +130,12 @@ def tableau():
     )
 
 
+# Liste de tous les articles, brouillons compris
 @admin.route("/articles")
 @login_requis
 def articles():
     """Gabarit admin/articles.html ; variable : articles (TOUS, brouillons compris)."""
+    # Attention : SQL hors de db.py
     tous_articles = db.requete("SELECT * FROM articles ORDER BY id DESC")
     return render_template(
         "admin/articles.html",
@@ -128,6 +143,7 @@ def articles():
     )
 
 
+# Lit et vérifie le formulaire d'article ; renvoie (valeurs, erreurs)
 def lire_formulaire_article(formulaire):
     """Lit le formulaire d'article ; renvoie (valeurs, erreurs).
 
@@ -139,6 +155,7 @@ def lire_formulaire_article(formulaire):
     """
     titre = formulaire.get("titre", "").strip()
     contenu = formulaire.get("contenu", "").strip()
+    # Case non cochée = champ absent, donc on teste sa présence
     publie = "publie" in formulaire
     valeurs = {
         "titre": titre,
@@ -153,6 +170,7 @@ def lire_formulaire_article(formulaire):
     return valeurs, erreurs
 
 
+# Création d'un article : même logique que le formulaire de contact
 @admin.route("/articles/nouveau", methods=["GET", "POST"])
 @login_requis
 def nouvel_article():
@@ -166,12 +184,13 @@ def nouvel_article():
     if request.method == "POST":
         valeurs, erreurs = lire_formulaire_article(request.form)
         if erreurs:
+            # Erreur : formulaire réaffiché avec ce qui a été tapé, code 400
             return (
                 render_template(
                     "admin/article_form.html",
                     valeurs=valeurs,
                     erreurs=erreurs,
-                    article=None,
+                    article=None,        # None = création, pas modification
                 ),
                 400,
             )
@@ -181,8 +200,9 @@ def nouvel_article():
             publie=valeurs["publie"],
         )
         flash("Article créé.", "succes")
-        return redirect(url_for("admin.articles"))
+        return redirect(url_for("admin.articles"))   # POST-redirect-GET
 
+    # GET : formulaire vide
     return render_template(
         "admin/article_form.html",
         valeurs={"titre": "", "contenu": "", "publie": False},
@@ -191,6 +211,7 @@ def nouvel_article():
     )
 
 
+# Modification d'un article ; <int:...> convertit l'id de l'adresse en entier
 @admin.route("/articles/<int:id_article>/modifier", methods=["GET", "POST"])
 @login_requis
 def modifier_article(id_article):
@@ -223,10 +244,11 @@ def modifier_article(id_article):
         flash("Article modifié.", "succes")
         return redirect(url_for("admin.articles"))
 
+    # GET : formulaire pré-rempli avec l'article existant
     valeurs = {
         "titre": billet["titre"],
         "contenu": billet["contenu"],
-        "publie": bool(billet["publie"]),
+        "publie": bool(billet["publie"]),    # 1/0 de la base → True/False
     }
     return render_template(
         "admin/article_form.html",
@@ -236,6 +258,7 @@ def modifier_article(id_article):
     )
 
 
+# Suppression : POST uniquement, un lien ne peut rien supprimer
 @admin.route("/articles/<int:id_article>/supprimer", methods=["POST"])
 @login_requis
 def supprimer_article(id_article):
@@ -249,11 +272,13 @@ def supprimer_article(id_article):
     return redirect(url_for("admin.articles"))
 
 
+# Marque un message comme lu (POST uniquement)
 @admin.route("/messages/<int:id_message>/lu", methods=["POST"])
 @login_requis
 def message_lu(id_message):
     """POST seulement. Message inconnu → 404 ; sinon marquer_lu puis
     redirect vers la liste des messages (pas de flash)."""
+    # Attention : SQL hors de db.py
     lignes = db.requete(
         "SELECT id FROM messages WHERE id = ?",
         (id_message,),
